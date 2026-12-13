@@ -1,0 +1,80 @@
+{
+  "vehiculos": [
+    {
+      "tipo": "carro",
+      "placa": "FCK978",
+      "espacio": "CAR-01",
+      "hora_entrada": "2026-12-12T20:47:44.416806"
+    },
+    {
+      "tipo": "camion",
+      "placa": "WER988",
+      "espacio": "CAM-02",
+      "hora_entrada": "2026-12-12T21:51:20.225473"
+    },
+    {
+      "tipo": "moto",
+      "placa": "UNY76G",
+      "espacio": "MOT-01",
+      "hora_entrada": "2026-12-12T22:09:24.041450"
+    }
+  ],
+  "historial": [
+    {
+      "placa": "DSV818",
+      "tipo": "carro",
+      "espacio": "CAR-01",
+      "hora_entrada": "2026-12-11T01:31:02.502316",
+      "hora_salida": "2026-12-11T01:34:27.612042",
+      "costo": 2000
+    },
+    {
+      "placa": "UNY76G",
+      "tipo": "moto",
+      "espacio": "MOT-01",
+      "hora_entrada": "2026-12-11T01:31:18.409342",
+      "hora_salida": "2026-12-12T19:59:01.857201",
+      "costo": 42462
+    },
+    {
+      "placa": "DTO987",
+      "tipo": "camion",
+      "espacio": "CAM-01",
+      "hora_entrada": "2026-12-11T01:31:44.479750",
+      "hora_salida": "2026-12-12T19:59:05.194903",
+      "costo": 212279
+    },
+    {
+      "placa": "LET527",
+      "tipo": "camion",
+      "espacio": "CAM-02",
+      "hora_entrada": "2026-12-11T01:33:13.511899",
+      "hora_salida": "2026-12-12T19:59:12.416247",
+      "costo": 212165
+    },
+    {
+      "placa": "GUV563",
+      "tipo": "camion",
+      "espacio": "CAM-01",
+      "hora_entrada": "2026-12-12T20:22:45.152669",
+      "hora_salida": "2026-12-12T21:52:00.299270",
+      "costo": 7438
+    },
+    {
+      "placa": "UNY76G",
+      "tipo": "moto",
+      "espacio": "MOT-01",
+      "hora_entrada": "2026-12-12T20:47:30.879275",
+      "hora_salida": "2026-12-12T21:52:39.082769",
+      "costo": 1086
+    },
+    {
+      "placa": "CIG716",
+      "tipo": "carro",
+      "espacio": "CAR-02",
+      "hora_entrada": "2026-12-11T01:32:12.334212",
+      "hora_salida": "2026-12-12T22:09:50.367278",
+      "costo": 89254
+    }
+  ]
+}
