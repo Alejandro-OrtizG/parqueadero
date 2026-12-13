@@ -67,6 +67,8 @@ El proyecto separa las responsabilidades siguiendo una estructura basada en el p
 
 ## Ejecución
 
+Para una guía paso a paso, con solución de problemas, consulta el [manual de ejecución](MANUAL_DE_EJECUCION.md).
+
 1. Descarga o clona el repositorio.
 2. Abre una terminal en la carpeta raíz del proyecto (`parqueadero-main`).
 3. Crea el entorno virtual e instala las dependencias (solo la primera vez):
