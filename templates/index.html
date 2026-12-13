@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Parqueadero</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+  <header class="barra">
+    <div class="marca">
+      <span class="logo">P</span>
+      <div>
+        <h1>Parqueadero</h1>
+        <p class="sub">Sistema de gestión</p>
+      </div>
+    </div>
+    <div class="reloj" id="reloj">--:--</div>
+  </header>
+
+  <main class="contenedor">
+    <!-- Ocupación -->
+    <section aria-labelledby="t-estado">
+      <h2 id="t-estado" class="titulo-seccion">Estado del parqueadero</h2>
+      <div class="tarjetas" id="tarjetas"></div>
+    </section>
+
+    <div class="rejilla">
+      <!-- Ingreso -->
+      <section class="panel" aria-labelledby="t-ingreso">
+        <h2 id="t-ingreso">Ingresar vehículo</h2>
+        <form id="form-ingreso" autocomplete="off" novalidate>
+          <label class="etiqueta">Tipo de vehículo</label>
+          <div class="segmentos" role="radiogroup" id="tipos">
+            <button type="button" class="segmento activo" data-tipo="carro" role="radio" aria-checked="true">
+              <span class="icono">🚗</span>Carro
+            </button>
+            <button type="button" class="segmento" data-tipo="moto" role="radio" aria-checked="false">
+              <span class="icono">🏍️</span>Moto
+            </button>
+            <button type="button" class="segmento" data-tipo="camion" role="radio" aria-checked="false">
+              <span class="icono">🚚</span>Camión
+            </button>
+          </div>
+
+          <label class="etiqueta" for="placa">Placa</label>
+          <input id="placa" class="campo placa" maxlength="6" placeholder="ABC123" inputmode="text">
+          <p class="ayuda" id="ayuda-placa">6 letras o números</p>
+
+          <button type="submit" class="boton primario" id="btn-ingresar" disabled>Registrar ingreso</button>
+        </form>
+      </section>
+
+      <!-- Estacionados -->
+      <section class="panel" aria-labelledby="t-vehiculos">
+        <div class="cabecera-panel">
+          <h2 id="t-vehiculos">Vehículos estacionados <span class="contador" id="contador">0</span></h2>
+          <input id="buscar" class="campo buscar" placeholder="Buscar placa…" maxlength="6">
+        </div>
+        <div class="tabla-envoltura">
+          <table class="tabla">
+            <thead>
+              <tr><th>Placa</th><th>Tipo</th><th>Espacio</th><th>Entrada</th><th>Tiempo</th><th>A pagar</th><th></th></tr>
+            </thead>
+            <tbody id="lista"></tbody>
+          </table>
+          <p class="vacio" id="vacio">No hay vehículos estacionados</p>
+        </div>
+      </section>
+    </div>
+
+    <!-- Historial -->
+    <section class="panel" aria-labelledby="t-historial">
+      <div class="cabecera-panel">
+        <h2 id="t-historial">Historial de salidas</h2>
+        <div class="total">Recaudado <strong id="total">$0</strong></div>
+      </div>
+      <div class="tabla-envoltura">
+        <table class="tabla">
+          <thead>
+            <tr><th>Placa</th><th>Tipo</th><th>Espacio</th><th>Entrada</th><th>Salida</th><th>Costo</th></tr>
+          </thead>
+          <tbody id="historial"></tbody>
+        </table>
+        <p class="vacio" id="vacio-historial">Aún no hay salidas registradas</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Confirmación de retiro -->
+  <dialog id="dlg-confirmar" class="dialogo">
+    <h3>¿Retirar vehículo?</h3>
+    <p id="txt-confirmar"></p>
+    <div class="acciones">
+      <button class="boton" id="btn-cancelar">Cancelar</button>
+      <button class="boton primario" id="btn-confirmar">Retirar y cobrar</button>
+    </div>
+  </dialog>
+
+  <!-- Ticket de salida -->
+  <dialog id="dlg-ticket" class="dialogo ticket">
+    <h3>Ticket de salida</h3>
+    <dl id="ticket-datos"></dl>
+    <div class="costo" id="ticket-costo"></div>
+    <div class="acciones">
+      <button class="boton" onclick="window.print()">Imprimir</button>
+      <button class="boton primario" id="btn-cerrar-ticket">Listo</button>
+    </div>
+  </dialog>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
