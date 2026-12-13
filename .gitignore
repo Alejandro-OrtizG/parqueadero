@@ -36,3 +36,6 @@ Desktop.ini
 *.log
 *.tmp
 *.bak
+
+# Datos locales de la aplicación
+data/
