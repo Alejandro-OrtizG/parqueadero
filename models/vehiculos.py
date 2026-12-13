@@ -1,4 +1,6 @@
 import datetime
+import json
+import os
 
 
 class Vehiculo:
@@ -70,6 +72,10 @@ class CalculadoraTarifa:
             "camion": 5000
         }
 
+    @property
+    def tarifas(self):
+        return dict(self._tarifas)
+
     def calcular_costo(self, vehiculo, horaEntrada, horaSalida):
         if not horaEntrada or not horaSalida:
             return 0
@@ -89,6 +95,14 @@ class GestorEspacios:
         }
         # Códigos de los espacios ocupados por tipo, p. ej. {"CAR-01", "CAR-02"}
         self._ocupados = {tipo: set() for tipo in self._capacidad}
+
+    @property
+    def capacidad(self):
+        return dict(self._capacidad)
+
+    def ocupar(self, tipo, codigo):
+        """Marca un espacio como ocupado (usado al cargar datos guardados)."""
+        self._ocupados[tipo].add(codigo)
 
     def tipo_valido(self, tipo):
         return tipo in self._capacidad
@@ -149,11 +163,52 @@ class RepositorioVehiculos:
 
 
 class Parqueadero:
-    def __init__(self):
+    def __init__(self, ruta_datos=None):
         self._fabrica = FabricaVehiculos()
         self._calculadora = CalculadoraTarifa()
         self._gestor_espacios = GestorEspacios()
         self._repositorio = RepositorioVehiculos()
+        self._historial = []
+        self._ruta_datos = ruta_datos
+        if ruta_datos:
+            self._cargar()
+
+    # ---------- Persistencia JSON ----------
+    def _cargar(self):
+        if not os.path.exists(self._ruta_datos):
+            return
+        with open(self._ruta_datos, encoding="utf-8") as f:
+            datos = json.load(f)
+        for item in datos.get("vehiculos", []):
+            vehiculo = self._fabrica.crear(item["tipo"], item["placa"])
+            vehiculo.espacioAsignado = item["espacio"]
+            vehiculo.horaEntrada = datetime.datetime.fromisoformat(item["hora_entrada"])
+            self._gestor_espacios.ocupar(vehiculo.tipo, vehiculo.espacioAsignado)
+            self._repositorio.guardar(vehiculo)
+        self._historial = datos.get("historial", [])
+
+    def _guardar(self):
+        if not self._ruta_datos:
+            return
+        carpeta = os.path.dirname(self._ruta_datos)
+        if carpeta:
+            os.makedirs(carpeta, exist_ok=True)
+        datos = {
+            "vehiculos": [
+                {
+                    "tipo": v.tipo,
+                    "placa": v.placa,
+                    "espacio": v.espacioAsignado,
+                    "hora_entrada": v.horaEntrada.isoformat(),
+                }
+                for v in self._repositorio.obtener_todos().values()
+            ],
+            "historial": self._historial,
+        }
+        temporal = self._ruta_datos + ".tmp"
+        with open(temporal, "w", encoding="utf-8") as f:
+            json.dump(datos, f, ensure_ascii=False, indent=2)
+        os.replace(temporal, self._ruta_datos)
 
     def ingresar_vehiculo(self, tipo, placa):
         """Devuelve (exito, mensaje)."""
@@ -172,6 +227,7 @@ class Parqueadero:
             vehiculo.espacioAsignado = self._gestor_espacios.asignar_espacio(vehiculo)
             vehiculo.horaEntrada = datetime.datetime.now()
             self._repositorio.guardar(vehiculo)
+            self._guardar()
 
             return True, (f"Vehículo {tipo} con placa {placa} fue ingresado "
                           f"exitosamente en el espacio {vehiculo.espacioAsignado}")
@@ -194,6 +250,15 @@ class Parqueadero:
                 vehiculo, vehiculo.horaEntrada, vehiculo.horaSalida)
 
             self._repositorio.eliminar(placa)
+            self._historial.append({
+                "placa": vehiculo.placa,
+                "tipo": vehiculo.tipo,
+                "espacio": vehiculo.espacioAsignado,
+                "hora_entrada": vehiculo.horaEntrada.isoformat(),
+                "hora_salida": vehiculo.horaSalida.isoformat(),
+                "costo": costo,
+            })
+            self._guardar()
             return vehiculo, costo
         except Exception as e:
             return None, str(e)
@@ -208,3 +273,21 @@ class Parqueadero:
 
     def obtener_vehiculo_por_placa(self, placa):
         return self._repositorio.obtener_por_placa(placa)
+
+    def costo_estimado(self, placa):
+        """Costo que pagaría el vehículo si saliera ahora."""
+        vehiculo = self._repositorio.obtener_por_placa(placa.upper())
+        if vehiculo is None:
+            return None
+        return self._calculadora.calcular_costo(
+            vehiculo, vehiculo.horaEntrada, datetime.datetime.now())
+
+    def obtener_tarifas(self):
+        return self._calculadora.tarifas
+
+    def obtener_capacidad(self):
+        return self._gestor_espacios.capacidad
+
+    def obtener_historial(self):
+        """Salidas registradas, de la más reciente a la más antigua."""
+        return list(reversed(self._historial))
